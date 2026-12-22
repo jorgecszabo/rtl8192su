@@ -1322,7 +1322,12 @@ static int r92su_leave_ibss(struct wiphy *wiphy, struct net_device *ndev)
 }
 
 static int r92su_mgmt_tx(struct wiphy *wiphy, struct wireless_dev *wdev,
-			  struct cfg80211_mgmt_tx_params *params, u64 *cookie)
+			  struct cfg80211_mgmt_tx_params *params
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
+, u64 cookie)
+#else
+, u64 *cookie)
+#endif
 {
 	struct r92su *r92su = wiphy_priv(wiphy);
 	struct sk_buff *skb;

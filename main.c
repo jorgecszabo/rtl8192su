@@ -754,17 +754,19 @@ static void r92su_bss_connect_work(struct work_struct *work)
 
 	cfg_bss = r92su->want_connect_bss;
 	join_bss = r92su->connect_result;
+	r92su->want_connect_bss = NULL;
+	r92su->connect_result = NULL;
 
 	if (!cfg_bss || !join_bss)
 		goto out;
 
 	bss_priv = r92su_get_bss_priv(cfg_bss);
-	r92su->connect_result = NULL;
 
 	if (le32_to_cpu(join_bss->bss.ie_length) < 12)
 		goto report_cfg80211;
 
-	if (join_bss->join_result) {
+	/* Firmware returns a positive result on success, negative on failure. */
+	if ((s32)le32_to_cpu(join_bss->join_result) > 0) {
 		struct r92su_bss_priv *bss_priv = r92su_get_bss_priv(cfg_bss);
 		struct r92su_sta *sta;
 
@@ -799,7 +801,6 @@ static void r92su_bss_connect_work(struct work_struct *work)
 		sta->signal = MBM_TO_DBM(cfg_bss->signal);
 		bss_priv->sta = sta;
 		rcu_assign_pointer(r92su->connect_bss, cfg_bss);
-		r92su->want_connect_bss = NULL;
 		r92su_set_state(r92su, R92SU_CONNECTED);
 	}
 

@@ -765,7 +765,8 @@ static void r92su_bss_connect_work(struct work_struct *work)
 	if (le32_to_cpu(join_bss->bss.ie_length) < 12)
 		goto report_cfg80211;
 
-	if (join_bss->join_result) {
+	/* Firmware returns a positive result on success, negative on failure. */
+	if ((s32)le32_to_cpu(join_bss->join_result) > 0) {
 		struct r92su_bss_priv *bss_priv = r92su_get_bss_priv(cfg_bss);
 		struct r92su_sta *sta;
 
